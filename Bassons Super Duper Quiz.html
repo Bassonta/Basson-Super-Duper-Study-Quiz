@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bassons Super Duper Study Quiz</title>
+  <style>
+    :root {
+      --af-blue: #003366;
+      --af-light-blue: #00509e;
+      --af-gray: #f2f4f7;
+      --af-text: #111827;
+      --af-correct: #15803d;
+      --af-incorrect: #b91c1c;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--af-gray);
+      color: var(--af-text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .quiz-container {
+      background: #ffffff;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+    }
+    .quiz-header {
+      background: linear-gradient(135deg, var(--af-blue), var(--af-light-blue));
+      color: #ffffff;
+      padding: 20px 24px;
+    }
+    .quiz-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .quiz-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .quiz-body {
+      padding: 20px 24px 24px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+    .progress {
+      width: 60%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 8px;
+    }
+    .progress-inner {
+      height: 100%;
+      background: var(--af-light-blue);
+      width: 0%;
+      transition: width 0.25s ease-out;
+    }
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .answers {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+    }
+    .answer {
+      margin-bottom: 8px;
+    }
+    .answer button {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .answer button:hover {
+      background: #f3f4f6;
+      border-color: var(--af-light-blue);
+    }
+    .answer button.correct {
+      background: #dcfce7;
+      border-color: var(--af-correct);
+      color: #14532d;
+    }
+    .answer button.incorrect {
+      background: #fee2e2;
+      border-color: var(--af-incorrect);
+      color: #7f1d1d;
+    }
+    .feedback {
+      min-height: 22px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .feedback.correct {
+      color: var(--af-correct);
+    }
+    .feedback.incorrect {
+      color: var(--af-incorrect);
+    }
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--af-light-blue);
+      color: #ffffff;
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .summary {
+      text-align: left;
+    }
+    .summary h2 {
+      margin-top: 0;
+    }
+    .summary-score {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 8px 0 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <h1 class="quiz-title">Bassons Super Duper Study Quiz</h1>
+      <p class="quiz-subtitle">You're welcome for my service. 60 random questions per try.</p>
+    </div>
+    <div class="quiz-body">
+      <div id="quiz-screen"></div>
+    </div>
+  </div>
+
+  <script>
+   const QUESTION_BANK = [
+  {
+    text: "You discover that a report submitted by your team contains a significant error that no one else has noticed yet. The mistake could make your team look careless, but correcting it will delay the project. What core value is most relevant to your decision?",
+    answers: [
+      "Integrity First",
+      "Service Before Self",
+      "Excellence In All We Do",
+      "Loyalty"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "An Airman admits during a briefing that they miscalculated fuel requirements and takes responsibility before anyone else notices. Which virtue tied to Integrity First is most clearly demonstrated?",
+    answers: [
+      "Accountability",
+      "Discipline",
+      "Teamwork",
+      "Loyalty"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your squadron is preparing for a major inspection. One NCO suggests cutting corners on documentation because 'the inspectors will never check this section anyway.' What core value should guide your response?",
+    answers: [
+      "Integrity First",
+      "Service Before Self",
+      "Excellence In All We Do",
+      "Connection"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A Guardian volunteers to take an undesirable shift so a teammate can attend their child’s graduation. Which core value is most clearly demonstrated?",
+    answers: [
+      "Integrity First",
+      "Service Before Self",
+      "Excellence In All We Do",
+      "Character"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your commander emphasizes continuous improvement and challenges the squadron to find innovative ways to reduce errors. Which core value is being reinforced?",
+    answers: [
+      "Integrity First",
+      "Service Before Self",
+      "Excellence In All We Do",
+      "Connection"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A Space Force officer spends extra time building relationships with allied partners to strengthen cooperation and shared understanding. Which USSF core value is most evident?",
+    answers: [
+      "Commitment",
+      "Connection",
+      "Courage",
+      "Character"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You observe an Airman quietly helping a struggling teammate study for a qualification exam, even though it is not required and they receive no recognition for it. Which virtue is most clearly demonstrated?",
+    answers: [
+      "Humility",
+      "Accountability",
+      "Teamwork",
+      "Discipline"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A lieutenant refuses to take credit for a project that was completed by their enlisted team, instead highlighting the Airmen’s contributions. Which virtue is being demonstrated?",
+    answers: [
+      "Humility",
+      "Loyalty",
+      "Discipline",
+      "Courage"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A senior NCO consistently enforces standards even when it is unpopular, ensuring fairness and consistency across the unit. Which virtue is most clearly shown?",
+    answers: [
+      "Discipline",
+      "Teamwork",
+      "Humility",
+      "Loyalty"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A new officer frequently socializes off duty with a small group of enlisted Airmen from their flight. Other Airmen begin to believe those individuals receive special treatment. What is the primary concern?",
+    answers: [
+      "It is acceptable because it is off duty",
+      "It creates the appearance of favoritism and undermines trust",
+      "It is only a concern if they are in uniform",
+      "It is encouraged to build morale"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "An officer regularly plays competitive online games with enlisted members from their unit. The games involve money and bets. What is the leadership concern?",
+    answers: [
+      "It is acceptable because it is off duty",
+      "It risks creating financial and power imbalances and is unprofessional",
+      "It is fine if the officer always loses",
+      "It is only an issue if others find out"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A captain begins dating an enlisted member from another squadron on base. There is no supervisory relationship, but rumors begin spreading. What is the primary leadership concern?",
+    answers: [
+      "It is always prohibited regardless of circumstances",
+      "It may still be unprofessional if it undermines respect for rank or creates appearance issues",
+      "It is fully acceptable because they are in different squadrons",
+      "It is only an issue if they post about it online"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A senior NCO and a junior officer are close friends and frequently socialize. Subordinates begin to believe the NCO receives special treatment. What is the leadership issue?",
+    answers: [
+      "There is no issue if performance reports are accurate",
+      "The relationship is unprofessional because it appears to influence decisions",
+      "Perception does not matter if the friendship is genuine",
+      "It is only a concern if they work in the same section"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During a commander’s call, you are asked who has the constitutional authority to raise and support armies. Which answer is correct?",
+    answers: [
+      "The President",
+      "Congress",
+      "The Supreme Court",
+      "The Department of Defense"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "An Airman questions why they must follow orders from officers, claiming the military is separate from the Constitution. What is the best response?",
+    answers: [
+      "The military operates independently of the Constitution in wartime",
+      "The Constitution establishes civilian control and grants authority to Congress and the President",
+      "Only the President has authority over the military",
+      "The UCMJ replaces the Constitution for service members"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A commander wants to restrict all speech critical of leadership on social media. Which constitutional principle is most relevant?",
+    answers: [
+      "First Amendment protections balanced with military necessity",
+      "Second Amendment rights",
+      "Tenth Amendment states’ rights",
+      "Third Amendment restrictions on quartering troops"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your flight commander avoids making decisions, delays signing paperwork, and is rarely available when issues arise. Which FRLM style is being displayed?",
+    answers: [
+      "Transformational leadership",
+      "Contingent Reward",
+      "Management by Exception (Active)",
+      "Laissez-faire"
+    ],
+    correctIndex: 3
+  },
+  {
+    text: "A supervisor closely monitors subordinates’ work and intervenes only when standards are not met or errors occur. Which FRLM behavior is this?",
+    answers: [
+      "Management by Exception (Passive)",
+      "Management by Exception (Active)",
+      "Contingent Reward",
+      "Idealized Influence"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A leader sets clear expectations, offers rewards for meeting goals, and provides recognition when standards are achieved. Which FRLM behavior is being used?",
+    answers: [
+      "Contingent Reward",
+      "Laissez-faire",
+      "Inspirational Motivation",
+      "Individualized Consideration"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander challenges Airmen to question assumptions, think creatively, and propose innovative solutions. Which transformational behavior is this?",
+    answers: [
+      "Idealized Influence",
+      "Inspirational Motivation",
+      "Intellectual Stimulation",
+      "Individualized Consideration"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A leader consistently demonstrates the core values and earns deep trust and respect from followers. Which transformational behavior is most evident?",
+    answers: [
+      "Idealized Influence",
+      "Inspirational Motivation",
+      "Intellectual Stimulation",
+      "Individualized Consideration"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A supervisor regularly meets one-on-one with Airmen to understand their goals, provides tailored development opportunities, and mentors them. Which FRLM behavior is this?",
+    answers: [
+      "Laissez-faire",
+      "Individualized Consideration",
+      "Management by Exception (Passive)",
+      "Contingent Reward"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your commander delivers a compelling vision for the squadron’s future, inspiring Airmen to commit to a shared purpose. Which transformational behavior is being used?",
+    answers: [
+      "Inspirational Motivation",
+      "Idealized Influence",
+      "Contingent Reward",
+      "Management by Exception (Active)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A leader publicly recognizes Airmen who demonstrate initiative and exceed expectations, reinforcing desired behaviors. Which FRLM behavior is this?",
+    answers: [
+      "Contingent Reward",
+      "Laissez-faire",
+      "Intellectual Stimulation",
+      "Management by Exception (Passive)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A supervisor waits for problems to occur before taking corrective action. Which FRLM behavior is this?",
+    answers: [
+      "Management by Exception (Passive)",
+      "Management by Exception (Active)",
+      "Contingent Reward",
+      "Laissez-faire"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander encourages Airmen to challenge outdated processes and propose new approaches, even if they may fail. Which transformational behavior is being demonstrated?",
+    answers: [
+      "Intellectual Stimulation",
+      "Idealized Influence",
+      "Inspirational Motivation",
+      "Management by Exception (Active)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A leader consistently models ethical behavior, setting the tone for the entire unit. Which FRLM behavior is most evident?",
+    answers: [
+      "Idealized Influence",
+      "Contingent Reward",
+      "Laissez-faire",
+      "Management by Exception (Passive)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A supervisor provides individualized coaching to help an Airman overcome performance challenges and develop professionally. Which FRLM behavior is this?",
+    answers: [
+      "Individualized Consideration",
+      "Inspirational Motivation",
+      "Contingent Reward",
+      "Management by Exception (Active)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander articulates a clear and inspiring vision for the future, motivating Airmen to strive for excellence. Which transformational behavior is being used?",
+    answers: [
+      "Inspirational Motivation",
+      "Idealized Influence",
+      "Intellectual Stimulation",
+      "Laissez-faire"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A leader encourages Airmen to think critically and challenge assumptions, fostering innovation. Which FRLM behavior is this?",
+    answers: [
+      "Intellectual Stimulation",
+      "Contingent Reward",
+      "Management by Exception (Passive)",
+      "Idealized Influence"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A supervisor provides consistent mentorship and development opportunities tailored to each Airman’s needs. Which FRLM behavior is being demonstrated?",
+    answers: [
+      "Individualized Consideration",
+      "Inspirational Motivation",
+      "Management by Exception (Active)",
+      "Laissez-faire"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander sets high expectations and motivates Airmen by communicating confidence in their ability to succeed. Which transformational behavior is this?",
+    answers: [
+      "Inspirational Motivation",
+      "Idealized Influence",
+      "Contingent Reward",
+      "Management by Exception (Passive)"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A leader intervenes only when performance deviates from standards, focusing on correcting errors. Which FRLM behavior is this?",
+    answers: [
+      "Management by Exception (Active)",
+      "Contingent Reward",
+      "Inspirational Motivation",
+      "Laissez-faire"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A supervisor avoids involvement in decision-making and provides little guidance to subordinates. Which FRLM style is this?",
+    answers: [
+      "Laissez-faire",
+      "Management by Exception (Passive)",
+      "Contingent Reward",
+      "Idealized Influence"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander recognizes Airmen who consistently exceed expectations and ties rewards directly to performance outcomes. Which FRLM behavior is being used?",
+    answers: [
+      "Contingent Reward",
+      "Inspirational Motivation",
+      "Laissez-faire",
+      "Management by Exception (Active)"
+    ],
+    correctIndex: 0
+  }
+,
+  {
+    text: "An Airman consistently thinks critically, challenges assumptions respectfully, supports the mission, and takes initiative without waiting for direction. Which followership style best fits this behavior?",
+    answers: [
+      "Sheep",
+      "Yes-person",
+      "Alienated follower",
+      "Effective follower"
+    ],
+    correctIndex: 3
+  },
+  {
+    text: "A subordinate rarely questions decisions, always agrees with leadership, and avoids independent thought. Which followership style is this?",
+    answers: [
+      "Sheep",
+      "Yes-person",
+      "Survivor",
+      "Effective follower"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A highly capable Airman is critical of leadership, disengaged from the team, and rarely contributes constructively. Which followership style is most likely?",
+    answers: [
+      "Alienated follower",
+      "Effective follower",
+      "Sheep",
+      "Yes-person"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A new Airman avoids responsibility, waits for explicit instructions, and shows little initiative. Which followership style does this represent?",
+    answers: [
+      "Sheep",
+      "Yes-person",
+      "Alienated follower",
+      "Effective follower"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A follower adapts their behavior depending on the situation, sometimes showing initiative and other times avoiding involvement. Which followership style is this?",
+    answers: [
+      "Survivor",
+      "Sheep",
+      "Yes-person",
+      "Effective follower"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Why are effective followers essential to mission success?",
+    answers: [
+      "Because they simply execute orders without thinking",
+      "Because they share many traits with good leaders and actively contribute to mission success",
+      "Because they reduce the need for leadership",
+      "Because they allow leaders to avoid accountability"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A team has just been formed. Members are polite, uncertain about their roles, and look to the leader for structure. Which team stage is this?",
+    answers: [
+      "Storming",
+      "Norming",
+      "Forming",
+      "Performing"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your team begins to experience conflict, frustration, and challenges to authority as members test boundaries. Which team stage is this?",
+    answers: [
+      "Forming",
+      "Storming",
+      "Norming",
+      "Performing"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A team has established norms, improved cohesion, and reduced conflict. Members understand their roles and work more smoothly together. Which stage is this?",
+    answers: [
+      "Forming",
+      "Storming",
+      "Norming",
+      "Performing"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your team consistently meets goals, adapts quickly, and requires minimal direction. Which stage of team development are they in?",
+    answers: [
+      "Forming",
+      "Storming",
+      "Norming",
+      "Performing"
+    ],
+    correctIndex: 3
+  },
+  {
+    text: "During the Forming stage, what is the leader’s primary role?",
+    answers: [
+      "Mediator of deep interpersonal conflict",
+      "Director who provides structure, clarifies goals, and sets expectations",
+      "Observer who lets the team self-organize",
+      "Visionary who focuses only on long-term strategy"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During Storming, two team members openly challenge your decisions and argue about priorities. What is the most effective leadership action?",
+    answers: [
+      "Punish both members for insubordination",
+      "Facilitate discussion, reinforce roles, and refocus on shared goals",
+      "Ignore the conflict until it resolves itself",
+      "Reassign both members to new teams"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is in the Norming stage. What leadership behavior is most appropriate?",
+    answers: [
+      "Provide strict direction and oversight",
+      "Empower the team and encourage collaboration",
+      "Micromanage to maintain standards",
+      "Avoid involvement to promote independence"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A high-performing team is in the Performing stage. What should the leader focus on?",
+    answers: [
+      "Provide detailed instructions",
+      "Empower the team and focus on long-term goals",
+      "Reassign members to create new challenges",
+      "Return to Storming behaviors"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is newly formed and unsure of expectations. What leadership action is most appropriate?",
+    answers: [
+      "Let the team self-organize",
+      "Provide structure, clarify roles, and set expectations",
+      "Avoid giving guidance to promote independence",
+      "Focus only on long-term strategy"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Two sections are arguing over who owns a shared process. Both believe their mission is more important. What is the primary conflict source?",
+    answers: [
+      "Interpersonal conflict",
+      "Organizational conflict due to unclear roles",
+      "Value conflict",
+      "External conflict"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are in a rapidly evolving situation where you must make quick decisions with incomplete information. Which decision-making model is most appropriate?",
+    answers: [
+      "8-Step Practical Problem-Solving Method",
+      "OODA Loop",
+      "Strategic Campaign Planning",
+      "SWOT Analysis"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your unit has a recurring maintenance issue that keeps reappearing despite quick fixes. Which approach is best to address the root cause?",
+    answers: [
+      "Rely on intuition and experience only",
+      "Use the 8-Step Practical Problem-Solving Method",
+      "Ignore the issue until it becomes critical",
+      "Apply OODA for long-term process redesign"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "In the 8-Step Practical Problem-Solving Method, what is the purpose of clarifying and validating the problem?",
+    answers: [
+      "To assign blame to individuals",
+      "To ensure everyone understands the real issue and agrees it is worth solving",
+      "To quickly implement solutions without analysis",
+      "To avoid collecting data"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are using PPSM and have identified the root cause of a process delay. What is the next logical step?",
+    answers: [
+      "Standardize the current process",
+      "Develop countermeasures to address the root cause",
+      "Restart the problem-solving cycle",
+      "Ignore the data and rely on intuition"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is brainstorming solutions to a recurring issue. One Airman suggests a countermeasure that seems promising but lacks data. What should you do?",
+    answers: [
+      "Implement it immediately",
+      "Collect data to validate the idea before implementation",
+      "Reject it because it is unproven",
+      "Ignore it and choose a different idea"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are in the 'Observe' phase of the OODA Loop. What are you primarily doing?",
+    answers: [
+      "Making a final decision",
+      "Gathering information and assessing the environment",
+      "Implementing countermeasures",
+      "Evaluating long-term strategy"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During the 'Orient' phase of the OODA Loop, what is your focus?",
+    answers: [
+      "Understanding context, biases, and available information",
+      "Executing the chosen action",
+      "Developing countermeasures",
+      "Assigning tasks to subordinates"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are in the 'Decide' phase of the OODA Loop. What are you doing?",
+    answers: [
+      "Choosing a course of action based on your orientation",
+      "Collecting more data",
+      "Implementing the plan",
+      "Evaluating results"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "During the 'Act' phase of the OODA Loop, what is your primary task?",
+    answers: [
+      "Execute the chosen action",
+      "Develop new assumptions",
+      "Collect more data",
+      "Reevaluate the mission"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team implemented a countermeasure, but the issue persists. What should you do next?",
+    answers: [
+      "Restart the PPSM cycle and revalidate the problem",
+      "Ignore the issue",
+      "Punish the team for poor execution",
+      "Abandon the countermeasure immediately"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are validating a problem and discover that different sections define the issue differently. What should you do?",
+    answers: [
+      "Choose the definition that benefits your section",
+      "Facilitate alignment to ensure a shared understanding",
+      "Ignore the differences",
+      "Let each section solve the problem independently"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is developing countermeasures. One Airman proposes a solution that addresses symptoms but not the root cause. What should you do?",
+    answers: [
+      "Implement it anyway",
+      "Refocus the team on addressing the root cause",
+      "Reject all ideas until a perfect one emerges",
+      "Ignore the suggestion"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are analyzing a process and discover multiple contributing factors. What should you do to identify the true root cause?",
+    answers: [
+      "Use tools like the 5 Whys or fishbone diagram",
+      "Choose the most obvious cause",
+      "Assign blame to the lowest-ranking member",
+      "Ignore the data and rely on intuition"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is implementing a new countermeasure. What is the most important step after implementation?",
+    answers: [
+      "Celebrate immediately",
+      "Monitor results to ensure the countermeasure is effective",
+      "Move on to the next project",
+      "Ignore feedback"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are reviewing a process and notice that Airmen are applying quick fixes instead of addressing underlying issues. What should you do?",
+    answers: [
+      "Encourage deeper analysis using PPSM",
+      "Allow quick fixes to continue",
+      "Ignore the issue",
+      "Punish the Airmen"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is overwhelmed by a complex problem. What is the best leadership action?",
+    answers: [
+      "Break the problem into smaller, manageable parts",
+      "Tell them to figure it out alone",
+      "Ignore the issue",
+      "Assign blame"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are validating a problem and discover that the issue is not as widespread as initially believed. What should you do?",
+    answers: [
+      "Adjust the scope of the problem",
+      "Continue with the original assumptions",
+      "Ignore the new data",
+      "Restart the entire process"
+    ],
+    correctIndex: 0
+  }
+,
+  {
+    text: "You are reviewing an intel brief and notice several claims that lack supporting evidence. The presenter insists the information is accurate because 'we’ve always used this source.' What is the most appropriate critical thinking response?",
+    answers: [
+      "Accept the claims because the source is familiar",
+      "Ask for evidence and verify the accuracy of the information",
+      "Ignore the unsupported claims",
+      "Rewrite the brief yourself"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During a planning session, an NCO proposes a solution that seems effective but is based on assumptions rather than data. What should you do?",
+    answers: [
+      "Implement the idea immediately",
+      "Request supporting data or analysis before moving forward",
+      "Reject the idea because it is unproven",
+      "Ignore the suggestion"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are analyzing a complex problem and realize your initial assumptions may be incorrect. What is the best critical thinking action?",
+    answers: [
+      "Continue with the original assumptions",
+      "Reevaluate and adjust your assumptions based on new information",
+      "Ignore conflicting data",
+      "Assign blame to the team"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A junior Airman presents a recommendation that contradicts your initial plan. Their reasoning is sound and supported by data. What should you do?",
+    answers: [
+      "Reject the idea because it challenges your authority",
+      "Consider the recommendation and adjust the plan if appropriate",
+      "Ignore the input",
+      "Tell them to follow the original plan without question"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are evaluating a proposal and notice the team is focusing only on information that supports their preferred solution. What critical thinking error is occurring?",
+    answers: [
+      "Overgeneralization",
+      "Confirmation bias",
+      "False dilemma",
+      "Circular reasoning"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A team member argues that because a process worked well once, it will always work well. Which critical thinking fallacy is this?",
+    answers: [
+      "Hasty generalization",
+      "Ad hominem",
+      "Slippery slope",
+      "Appeal to authority"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are reviewing a plan and notice the team is making decisions based on outdated information. What should you do?",
+    answers: [
+      "Proceed anyway",
+      "Update the information and reassess the plan",
+      "Ignore the outdated data",
+      "Assign blame to the team"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Two Airmen disagree about how to complete a task. The conflict escalates and begins affecting the team. What should you do first?",
+    answers: [
+      "Let them resolve it on their own",
+      "Facilitate a discussion to understand the root of the conflict",
+      "Reassign one Airman",
+      "Ignore the issue"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Two sections are fighting over limited workspace. Each believes their mission is more important. What type of conflict is this?",
+    answers: [
+      "Interpersonal conflict",
+      "Organizational conflict due to resource interdependence",
+      "Value conflict",
+      "External conflict"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Two Airmen have a personality clash that is causing tension in the work center. What type of conflict is this?",
+    answers: [
+      "Organizational conflict",
+      "Interpersonal conflict",
+      "Value conflict",
+      "External conflict"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are negotiating with another flight over shared equipment. Both sides want a solution that benefits the mission and preserves the relationship. Which negotiation style is this?",
+    answers: [
+      "Distributive",
+      "Integrative",
+      "Avoiding",
+      "Competing"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are negotiating over a fixed budget where any gain for your section is a loss for the other. Which negotiation approach best describes this situation?",
+    answers: [
+      "Integrative",
+      "Distributive",
+      "Collaborative",
+      "Avoiding"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You face a conflict where both the mission outcome and the long-term relationship with the other party are important. Which conflict management approach is most appropriate?",
+    answers: [
+      "Competing",
+      "Avoiding",
+      "Collaborating",
+      "Accommodating"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A new Airman is underperforming and later says, 'I didn’t know what you expected.' What leadership step was most likely missed?",
+    answers: [
+      "Providing rewards",
+      "Establishing clear expectations linked to mission requirements",
+      "Conducting a DEOCS survey",
+      "Writing decorations"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are setting expectations for your team. Which approach best supports mission success?",
+    answers: [
+      "Keep expectations vague to allow flexibility",
+      "Clearly communicate standards and connect them to mission requirements",
+      "Avoid documenting expectations",
+      "Let subordinates infer expectations from others"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "An Airman consistently misses deadlines. You realize you never clearly explained the timeline or priority. What should you do?",
+    answers: [
+      "Punish the Airman",
+      "Clarify expectations and ensure understanding",
+      "Ignore the issue",
+      "Reassign the Airman"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You give an Airman feedback on their performance. They seem confused about what needs improvement. What should you do?",
+    answers: [
+      "Repeat the feedback louder",
+      "Provide specific examples and clarify expectations",
+      "Tell them to figure it out",
+      "End the conversation"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A team member becomes defensive during feedback. What is the best leadership approach?",
+    answers: [
+      "Stop giving feedback",
+      "Stay calm, focus on behaviors, and reinforce expectations",
+      "Raise your voice to assert authority",
+      "End the session immediately"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are implementing a major change in your squadron. Members express distrust, saying, 'We’ve tried this before and leadership never follows through.' Which DUSDO resistance type is this?",
+    answers: [
+      "Discomfort",
+      "Uncertainty",
+      "Surprise",
+      "Distrust"
+    ],
+    correctIndex: 3
+  },
+  {
+    text: "Your Airman is hesitant to adopt a new tool because they don’t understand how it works. Which DUSDO resistance type is this?",
+    answers: [
+      "Surprise",
+      "Uncertainty",
+      "Discomfort",
+      "Distrust"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your squadron announces a new process without warning. Airmen express frustration because they were not informed beforehand. Which DUSDO resistance type is this?",
+    answers: [
+      "Surprise",
+      "Discomfort",
+      "Distrust",
+      "Uncertainty"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "An Airman resists a new scheduling system because they are unsure how it will affect their workload. Which DUSDO resistance type is this?",
+    answers: [
+      "Surprise",
+      "Uncertainty",
+      "Discomfort",
+      "Distrust"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are leading a major change and want to reduce resistance. Which method is most effective?",
+    answers: [
+      "Announce the change and refuse to discuss it",
+      "Use education and communication to explain the need and benefits",
+      "Punish anyone who questions the change",
+      "Avoid involving key stakeholders"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "In Lewin’s model, you have successfully implemented a new process and want it to become the new normal. Which stage are you focusing on?",
+    answers: [
+      "Unfreezing",
+      "Changing",
+      "Refreezing",
+      "Storming"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your squadron is preparing for a major change. You want to build readiness and reduce resistance. Which Lewin stage are you in?",
+    answers: [
+      "Unfreezing",
+      "Changing",
+      "Refreezing",
+      "Norming"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are in the Changing stage of Lewin’s model. What is your primary focus?",
+    answers: [
+      "Communicating the need for change",
+      "Implementing new processes and supporting members through transition",
+      "Reinforcing the new standard",
+      "Returning to old habits"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is struggling with a new process. They understand the need for change but feel personally unprepared. Which DUSDO resistance type is this?",
+    answers: [
+      "Surprise",
+      "Discomfort",
+      "Distrust",
+      "Uncertainty"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Airmen express concern that a new system may negatively impact their work-life balance. Which DUSDO resistance type is this?",
+    answers: [
+      "Surprise",
+      "Uncertainty",
+      "Discomfort",
+      "Distrust"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your squadron is implementing a new process. Airmen express distrust because previous changes were poorly executed. Which DUSDO type is this?",
+    answers: [
+      "Surprise",
+      "Discomfort",
+      "Distrust",
+      "Uncertainty"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "You are leading a change effort and want to ensure long-term success. What is the most important step after implementation?",
+    answers: [
+      "Refreezing the new process by reinforcing and standardizing it",
+      "Returning to the old process",
+      "Ignoring feedback",
+      "Punishing those who resist"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is confused about the purpose of a new initiative. What should you do?",
+    answers: [
+      "Explain the rationale and connect it to mission requirements",
+      "Tell them to follow orders without explanation",
+      "Ignore their concerns",
+      "Delay the change indefinitely"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are implementing a new process and want to reduce uncertainty. What should you do?",
+    answers: [
+      "Provide training and clear communication",
+      "Avoid explaining details",
+      "Implement the change without warning",
+      "Ignore questions"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your Airman resists a new policy because they believe leadership is not being transparent. Which DUSDO type is this?",
+    answers: [
+      "Surprise",
+      "Discomfort",
+      "Distrust",
+      "Uncertainty"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "You are preparing your squadron for a major organizational change. What is the most important first step?",
+    answers: [
+      "Unfreeze by explaining the need for change and building readiness",
+      "Immediately implement the change",
+      "Punish those who resist",
+      "Ignore concerns"
+    ],
+    correctIndex: 0
+  }
+,
+  {
+    text: "Your squadron is revising its mission statement. During discussion, someone suggests including long-term aspirations and future goals. You explain that those belong in a different document. What does a mission statement primarily describe?",
+    answers: [
+      "Why and how",
+      "What and who",
+      "When and where",
+      "How much and how fast"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your wing commander describes where the organization is headed in the future and why the mission matters in the long term. What is this most likely?",
+    answers: [
+      "Mission statement",
+      "Vision statement",
+      "SWOT analysis",
+      "Command philosophy"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During a strategic planning session, your team identifies strong unit cohesion and high technical expertise. In a SWOT analysis, these are examples of:",
+    answers: [
+      "Weaknesses",
+      "Threats",
+      "Strengths",
+      "Opportunities"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your squadron identifies emerging adversary capabilities and budget cuts that may impact operations. In a SWOT analysis, these are:",
+    answers: [
+      "Strengths",
+      "Weaknesses",
+      "Opportunities",
+      "Threats"
+    ],
+    correctIndex: 3
+  },
+  {
+    text: "Your unit has long-standing traditions, stories, and norms that shape how people behave, even when leadership changes. What is this called?",
+    answers: [
+      "Organizational climate",
+      "Organizational culture",
+      "Morale",
+      "Command philosophy"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A DEOCS survey reveals that members currently feel unsupported and distrustful of leadership, despite a historically strong unit. What does this primarily reflect?",
+    answers: [
+      "Organizational culture",
+      "Organizational climate",
+      "Doctrine",
+      "Mission statement"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You want to improve your unit’s climate. Which action is most effective?",
+    answers: [
+      "Ignore feedback and focus only on metrics",
+      "Act consistently with stated values, communicate openly, and follow through on commitments",
+      "Change the unit patch and motto",
+      "Rely solely on formal inspections"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your squadron has a strong culture of innovation, but recent leadership turnover has caused uncertainty. What should you focus on to stabilize the climate?",
+    answers: [
+      "Reinforcing consistent communication and expectations",
+      "Changing the mission statement",
+      "Rewriting all SOPs immediately",
+      "Ignoring concerns until morale improves"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A new commander wants to understand the unit’s climate. What is the most effective first step?",
+    answers: [
+      "Review decorations and awards",
+      "Engage with Airmen directly and listen to their experiences",
+      "Change the unit motto",
+      "Rewrite the mission statement"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "The U.S. uses diplomatic, informational, military, and economic tools in a coordinated way to advance national interests. What is this concept called?",
+    answers: [
+      "Instruments of national power (DIME)",
+      "Joint doctrine",
+      "Operational art",
+      "Strategic deterrence"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Which document outlines the President’s broad national security objectives and informs the National Defense Strategy?",
+    answers: [
+      "National Military Strategy",
+      "National Security Strategy",
+      "Joint Publication 3-0",
+      "Unified Command Plan"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are explaining how the National Defense Strategy (NDS) relates to the National Military Strategy (NMS). Which statement is most accurate?",
+    answers: [
+      "The NMS informs the NSS",
+      "The NDS and NMS are unrelated",
+      "The NMS translates the NDS into military objectives for the Joint Force",
+      "The NDS is subordinate to the NMS"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A new officer asks who is responsible for developing the National Military Strategy. What is the correct answer?",
+    answers: [
+      "The President",
+      "The Chairman of the Joint Chiefs of Staff",
+      "Congress",
+      "The Secretary of Defense"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are briefing your Airmen on national strategy. Which document provides the highest-level strategic guidance for the entire U.S. government?",
+    answers: [
+      "National Security Strategy",
+      "National Defense Strategy",
+      "National Military Strategy",
+      "Joint Publication 1"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your commander asks you to explain how the U.S. integrates diplomatic, informational, military, and economic tools to achieve national objectives. What concept are you describing?",
+    answers: [
+      "Operational art",
+      "DIME",
+      "SWOT analysis",
+      "Mission command"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are teaching about war and explain that it is used by states to achieve policy objectives. Which enduring truth of war are you describing?",
+    answers: [
+      "War is always short",
+      "War is an instrument of policy",
+      "War is purely technological",
+      "War eliminates politics"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your briefing highlights fog, friction, and chance as key factors that complicate operations. What are you describing?",
+    answers: [
+      "The three instruments of national power",
+      "The three enduring truths of war",
+      "The three dominant factors in war",
+      "The three levels of war"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Two nation-states engage in large-scale, force-on-force combat using conventional capabilities. Which type of warfare is this?",
+    answers: [
+      "Irregular warfare",
+      "Traditional warfare",
+      "Hybrid warfare",
+      "Cyber warfare"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A non-state actor uses insurgency, information operations, and indirect approaches to undermine a government’s legitimacy. Which type of warfare is this?",
+    answers: [
+      "Traditional warfare",
+      "Irregular warfare",
+      "Nuclear warfare",
+      "Space warfare"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is analyzing an adversary that uses guerrilla tactics, psychological operations, and avoids direct confrontation. What type of warfare is this?",
+    answers: [
+      "Traditional",
+      "Irregular",
+      "Nuclear",
+      "Conventional"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are explaining why war is inherently unpredictable. Which concept best supports your explanation?",
+    answers: [
+      "Fog, friction, and chance",
+      "DIME",
+      "Mission command",
+      "Operational art"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A commander emphasizes that war is fundamentally a human endeavor shaped by emotion, uncertainty, and political objectives. Which enduring truth of war is this?",
+    answers: [
+      "War is chaotic",
+      "War is an instrument of policy",
+      "War is driven by technology",
+      "War is predictable"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your squadron is preparing for a deployment. You explain that even the best plans will encounter unexpected challenges due to human and environmental factors. What concept are you describing?",
+    answers: [
+      "Operational art",
+      "Fog and friction",
+      "Mission command",
+      "DIME"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A new officer asks why the U.S. must prepare for both traditional and irregular threats. What is the best explanation?",
+    answers: [
+      "Because adversaries may use a mix of conventional and unconventional methods",
+      "Because irregular warfare is obsolete",
+      "Because traditional warfare is no longer relevant",
+      "Because the U.S. only fights non-state actors"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are briefing on the nature of war and explain that even well-trained forces will face unexpected obstacles. Which factor are you describing?",
+    answers: [
+      "Chance",
+      "Friction",
+      "Fog",
+      "Deterrence"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your commander asks you to explain why war cannot be perfectly predicted. Which concept best supports your explanation?",
+    answers: [
+      "Fog and friction",
+      "DIME",
+      "Mission command",
+      "Operational design"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A team is analyzing a conflict where a state actor uses conventional forces while a non-state actor uses guerrilla tactics. What type of conflict is this?",
+    answers: [
+      "Traditional warfare",
+      "Irregular warfare",
+      "Hybrid warfare",
+      "Nuclear warfare"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "You are teaching about the levels of war. Which level focuses on campaigns and major operations?",
+    answers: [
+      "Strategic",
+      "Operational",
+      "Tactical",
+      "Administrative"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your commander asks you to explain the strategic level of war. What is the best description?",
+    answers: [
+      "Execution of battles and engagements",
+      "Linking tactical actions to strategic objectives",
+      "National-level objectives and resource allocation",
+      "Unit-level training and readiness"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "You are analyzing a conflict where the adversary uses misinformation campaigns to influence public opinion. What type of warfare is this most associated with?",
+    answers: [
+      "Irregular warfare",
+      "Traditional warfare",
+      "Nuclear warfare",
+      "Space warfare"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A new officer asks why friction is unavoidable in war. What is the best explanation?",
+    answers: [
+      "Because war is perfectly predictable",
+      "Because human factors, uncertainty, and chance create unavoidable challenges",
+      "Because technology eliminates uncertainty",
+      "Because doctrine prevents mistakes"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are briefing on the nature of war and explain that even simple tasks become difficult under stress. What concept are you describing?",
+    answers: [
+      "Friction",
+      "Fog",
+      "Chance",
+      "Deterrence"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is analyzing a conflict where both sides use cyber attacks, misinformation, and conventional forces. What type of warfare is this?",
+    answers: [
+      "Traditional",
+      "Irregular",
+      "Hybrid",
+      "Nuclear"
+    ],
+    correctIndex: 2
+  }
+,      
+  {
+    text: "You are briefing new officers on the characteristics of airpower. You explain that airpower can strike anywhere within a theater without needing to seize terrain first. Which characteristic are you describing?",
+    answers: [
+      "Flexibility",
+      "Persistence",
+      "Range",
+      "Precision"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A commander highlights that airpower can rapidly shift from one mission type to another, such as ISR to strike operations. Which characteristic is this?",
+    answers: [
+      "Flexibility",
+      "Versatility",
+      "Synergy",
+      "Balance"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your wing is conducting continuous ISR operations over a region for weeks without interruption. Which characteristic of airpower does this demonstrate?",
+    answers: [
+      "Synergy",
+      "Persistence",
+      "Range",
+      "Balance"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A commander explains that airpower’s effects are magnified when multiple capabilities—such as ISR, strike, and mobility—work together. Which characteristic is this?",
+    answers: [
+      "Synergy",
+      "Flexibility",
+      "Precision",
+      "Balance"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is analyzing a mission where airpower was used to rapidly strike multiple targets across a wide area. Which characteristic is most relevant?",
+    answers: [
+      "Range",
+      "Balance",
+      "Persistence",
+      "Synergy"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "A Guardian explains that spacepower enables global communications, missile warning, and precision navigation. What is the primary advantage of spacepower?",
+    answers: [
+      "It is immune to attack",
+      "It provides global access and perspective",
+      "It replaces airpower",
+      "It requires no ground support"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your squadron is discussing the importance of space-based ISR. Which characteristic of spacepower is most relevant?",
+    answers: [
+      "Persistence",
+      "Precision",
+      "Global perspective",
+      "Survivability"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "A Guardian explains that space assets can monitor large areas continuously without overflight restrictions. Which characteristic is this?",
+    answers: [
+      "Persistence",
+      "Flexibility",
+      "Range",
+      "Balance"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your commander emphasizes that spacepower enables joint operations by providing timing, navigation, and communication. What is this an example of?",
+    answers: [
+      "Space superiority",
+      "Space support",
+      "Space mobility",
+      "Space strike"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A new officer asks why doctrine is important. What is the best explanation?",
+    answers: [
+      "Doctrine is rigid and must be followed exactly",
+      "Doctrine provides fundamental principles that guide the employment of forces",
+      "Doctrine replaces commander judgment",
+      "Doctrine is optional and rarely used"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is planning an operation and refers to joint doctrine for guidance. What is the purpose of doctrine in this context?",
+    answers: [
+      "To dictate exact tactics",
+      "To provide a common framework for understanding and employment",
+      "To replace planning",
+      "To limit creativity"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A commander explains that doctrine is authoritative but requires judgment in application. What does this mean?",
+    answers: [
+      "Doctrine must be followed exactly",
+      "Doctrine provides guidance but must be adapted to the situation",
+      "Doctrine is optional",
+      "Doctrine is only for senior leaders"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are teaching about the levels of doctrine. Which level provides broad, foundational guidance for all Airmen and Guardians?",
+    answers: [
+      "Tactical doctrine",
+      "Operational doctrine",
+      "Basic doctrine",
+      "Joint doctrine"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "Your team is planning a campaign and needs guidance on how to integrate air, space, and cyber capabilities. Which level of doctrine is most relevant?",
+    answers: [
+      "Basic doctrine",
+      "Operational doctrine",
+      "Tactical doctrine",
+      "Administrative doctrine"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A flight commander is reviewing doctrine to understand how to employ specific capabilities in a mission. Which level of doctrine is this?",
+    answers: [
+      "Basic doctrine",
+      "Operational doctrine",
+      "Tactical doctrine",
+      "Strategic doctrine"
+    ],
+    correctIndex: 2
+  },
+  {
+    text: "You are beginning the planning process for a complex operation. What is the first step in the Joint Planning Process (JPP)?",
+    answers: [
+      "COA Development",
+      "Mission Analysis",
+      "Plan Assessment",
+      "Execution"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "During Mission Analysis, your team identifies tasks, constraints, and assumptions. What is the purpose of this step?",
+    answers: [
+      "To develop detailed execution orders",
+      "To understand the problem and define what must be accomplished",
+      "To finalize the plan",
+      "To assign tasks to subordinate units"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is developing multiple ways to accomplish the mission, each with different risks and advantages. Which JPP step is this?",
+    answers: [
+      "COA Development",
+      "COA Analysis",
+      "Mission Analysis",
+      "Execution"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are wargaming each COA to identify strengths, weaknesses, and potential branches. Which JPP step is this?",
+    answers: [
+      "COA Comparison",
+      "COA Analysis",
+      "Mission Analysis",
+      "Plan Assessment"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is comparing COAs using evaluation criteria such as risk, feasibility, and suitability. Which JPP step is this?",
+    answers: [
+      "COA Comparison",
+      "COA Development",
+      "Execution",
+      "Mission Analysis"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are finalizing the selected COA and preparing detailed orders. Which JPP step is this?",
+    answers: [
+      "Plan Assessment",
+      "Plan Development",
+      "COA Analysis",
+      "Mission Analysis"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "A commander explains that operational art links tactical actions to strategic objectives. What does this mean?",
+    answers: [
+      "Operational art focuses only on tactics",
+      "Operational art helps translate strategic goals into executable operations",
+      "Operational art replaces planning",
+      "Operational art is only used by senior enlisted leaders"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are identifying the desired conditions that define mission success. In operational design, what are these called?",
+    answers: [
+      "Lines of effort",
+      "End state",
+      "Objectives",
+      "Tasks"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is determining the sequence of actions required to achieve the end state. What operational design element is this?",
+    answers: [
+      "Lines of effort",
+      "Center of gravity",
+      "Operational reach",
+      "Risk"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are analyzing the adversary’s primary source of strength that, if defeated, would significantly weaken them. What is this?",
+    answers: [
+      "Decisive point",
+      "Center of gravity",
+      "Critical vulnerability",
+      "Operational reach"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team identifies a location or factor that, if controlled, will give a marked advantage in achieving the objective. What is this?",
+    answers: [
+      "Decisive point",
+      "Center of gravity",
+      "Critical requirement",
+      "Operational reach"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are analyzing how far a force can project and sustain operations before requiring resupply. Which operational design element is this?",
+    answers: [
+      "Operational reach",
+      "Center of gravity",
+      "Lines of effort",
+      "Risk"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your team is identifying potential hazards that could jeopardize mission success. Which operational design element is this?",
+    answers: [
+      "Risk",
+      "Operational reach",
+      "Decisive point",
+      "Center of gravity"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are ensuring your scheme of maneuver, fires, and sustainment all support the commander’s intent and desired end state. What are you applying?",
+    answers: [
+      "Unity of command",
+      "Operational art and design",
+      "Laissez-faire leadership",
+      "Distributive negotiation"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "Your team is preparing a plan and must ensure it remains adaptable to changing conditions. Which planning principle is this?",
+    answers: [
+      "Feasibility",
+      "Flexibility",
+      "Acceptability",
+      "Simplicity"
+    ],
+    correctIndex: 1
+  },
+  {
+    text: "You are reviewing a plan to ensure it can be executed with available resources. Which planning principle is this?",
+    answers: [
+      "Feasibility",
+      "Flexibility",
+      "Simplicity",
+      "Acceptability"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "Your commander emphasizes that the plan must be easily understood and executed under stress. Which planning principle is this?",
+    answers: [
+      "Simplicity",
+      "Flexibility",
+      "Feasibility",
+      "Acceptability"
+    ],
+    correctIndex: 0
+  },
+  {
+    text: "You are evaluating whether the expected benefits of a plan justify the costs and risks. Which planning principle is this?",
+    answers: [
+      "Acceptability",
+      "Feasibility",
+      "Simplicity",
+      "Flexibility"
+    ],
+    correctIndex: 0
+  }
+];
+  // You can continue adding more scenario questions here to expand toward 180 total.
+    
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Fully randomize bank and select 60 questions
+    const selectedQuestions = shuffle([...QUESTION_BANK]).slice(0, 60);
+    let currentIndex = -1;
+    let score = 0;
+
+    const quizScreen = document.getElementById("quiz-screen");
+
+    function renderQuestion() {
+      currentIndex++;
+      if (currentIndex >= selectedQuestions.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = selectedQuestions[currentIndex];
+      const shuffledAnswers = shuffle(q.answers.map((a, i) => ({ text: a, index: i })));
+      const progressPercent = (currentIndex / selectedQuestions.length) * 100;
+
+      quizScreen.innerHTML = `
+        <div class="status-bar">
+          <div>Question ${currentIndex + 1} of ${selectedQuestions.length}</div>
+          <div class="progress">
+            <div class="progress-inner" style="width: ${progressPercent}%;"></div>
+          </div>
+        </div>
+        <div class="question-text">${q.text}</div>
+        <ul class="answers">
+          ${shuffledAnswers.map((ans, idx) => `
+            <li class="answer">
+              <button type="button" data-idx="${ans.index}">
+                ${String.fromCharCode(65 + idx)}. ${ans.text}
+              </button>
+            </li>
+          `).join("")}
+        </ul>
+        <div id="feedback" class="feedback"></div>
+        <div class="controls">
+          <button id="nextBtn" class="btn btn-primary" disabled>Next &raquo;</button>
+        </div>
+      `;
+
+      const buttons = quizScreen.querySelectorAll("button[data-idx]");
+      const feedback = document.getElementById("feedback");
+      const nextBtn = document.getElementById("nextBtn");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.classList.contains("correct") || btn.classList.contains("incorrect")) return;
+
+          const selected = parseInt(btn.getAttribute("data-idx"));
+          const correct = q.correctIndex;
+
+          buttons.forEach(b => b.disabled = true);
+
+          if (selected === correct) {
+            btn.classList.add("correct");
+            feedback.textContent = "Correct!";
+            feedback.classList.add("correct");
+            score++;
+          } else {
+            btn.classList.add("incorrect");
+            feedback.textContent = `Incorrect. Correct answer: ${q.answers[correct]}`;
+            feedback.classList.add("incorrect");
+            buttons.forEach(b => {
+              if (parseInt(b.getAttribute("data-idx")) === correct) {
+                b.classList.add("correct");
+              }
+            });
+          }
+
+          nextBtn.disabled = false;
+        });
+      });
+
+      nextBtn.addEventListener("click", () => {
+        renderQuestion();
+      });
+    }
+
+    function renderSummary() {
+      const percent = ((score / selectedQuestions.length) * 100).toFixed(1);
+      quizScreen.innerHTML = `
+        <div class="summary">
+          <h2>Quiz Complete</h2>
+          <p class="summary-score">Score: ${score} / ${selectedQuestions.length} (${percent}%)</p>
+          <button id="restartBtn" class="btn btn-secondary">&laquo; Restart Quiz</button>
+        </div>
+      `;
+      document.getElementById("restartBtn").addEventListener("click", () => location.reload());
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
